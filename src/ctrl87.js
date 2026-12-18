@@ -239,6 +239,7 @@ const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 export class Ctrl87 {
   static id = 'ctrl87';
   static label = 'Ctrl 87 鍵盤';
+  static summary = 'USB 線。電量、背光、點陣螢幕與 GIF 動畫、回報率、全鍵無衝等。';
   static filters = FILTERS;
 
   static matches(device) {

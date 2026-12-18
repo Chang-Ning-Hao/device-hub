@@ -2,8 +2,9 @@
 //
 //     import { DRIVERS, requestDevice, grantedDevices } from './src/index.js';
 //
-// Each driver class has static id, label, filters and matches(device); create it
-// with the HIDDevice, call open(), then its read/apply methods.
+// Each driver class has static id, label, summary, filters and matches(device);
+// create it with the HIDDevice, call open(), then its read/apply methods. A new
+// device is one more driver file added to DRIVERS.
 
 import { AulaSC380 } from './aula-sc380.js';
 import { Ctrl87 } from './ctrl87.js';
@@ -27,6 +28,17 @@ export async function requestDevice(Driver) {
   const devices = await navigator.hid.requestDevice({ filters: Driver.filters });
   const device = devices.find((d) => Driver.matches(d));
   return device ? new Driver(device) : null;
+}
+
+/** One picker listing every supported device (needs a click); returns drivers for the chosen ones. */
+export async function requestAnyDevice() {
+  const devices = await navigator.hid.requestDevice({ filters: DRIVERS.flatMap((Driver) => Driver.filters) });
+  const found = [];
+  for (const device of devices) {
+    const Driver = driverFor(device);
+    if (Driver && !found.some((d) => d.constructor === Driver)) found.push(new Driver(device));
+  }
+  return found;
 }
 
 /** Drivers for devices the user already allowed this site to use. */

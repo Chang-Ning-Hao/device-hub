@@ -36,6 +36,14 @@ await keyboard.apply({ light: 4, brightness: 40, color: [255, 120, 0], polling: 
 
 `apply()` 每次都會先從鍵盤讀出最新設定，只改傳入的項目，整塊寫回後再讀一次確認，所以用 Fn 快捷鍵改過的其他設定不會被蓋掉。
 
+`requestAnyDevice()` 會跳出一個列出所有支援裝置的選擇視窗，回傳選到的裝置對應的驅動。
+
+## 加入新裝置
+
+1. 在 `src/` 新增一個驅動檔，類別要有 `static id`、`label`、`summary`、`filters`（給 `navigator.hid.requestDevice` 用）和 `static matches(device)`，以及 `open()`、`close()`、`read()` 等方法。可以照 `aula-sc380.js` 的寫法，用 `hid.js` 的 `Channel` 處理收送。
+2. 把它加進 `src/index.js` 的 `DRIVERS`。
+3. 在 `test/` 用 `fake-hid.js` 寫測試。
+
 ## 限制
 
 - 只有 Chrome、Edge 等 Chromium 瀏覽器支援 WebHID，而且網頁必須是 HTTPS 或 localhost。

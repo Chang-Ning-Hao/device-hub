@@ -123,6 +123,7 @@ export const checksumOk = (reply) => reply[31] === sum(reply, 4, 31);
 export class AulaSC380 {
   static id = 'aula-sc380';
   static label = 'AULA SC380 滑鼠';
+  static summary = '2.4G 接收器或 USB 線。電量、DPI 檔位、回報率、休眠、按鍵防抖。';
   static filters = FILTERS;
 
   /** True for the settings collection (not the receiver's mouse/keyboard ones). */
