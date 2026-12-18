@@ -3,7 +3,7 @@
 //
 // hidapi's blocking read() becomes "wait for the next queued report, up to a
 // deadline"; the leading report-id byte hidapi wants on every write becomes the
-// reportId argument of sendReport (0: these collections have no report ids).
+// reportId argument of sendReport (0 for collections without report ids).
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -62,11 +62,11 @@ export class Channel {
   }
 
   /** Sends one output report padded or cut to exactly size bytes. */
-  async send(bytes, size) {
+  async send(bytes, size, reportId = 0) {
     const data = new Uint8Array(size);
     data.set(bytes.subarray(0, size));
     try {
-      await this.device.sendReport(0, data);
+      await this.device.sendReport(reportId, data);
     } catch (error) {
       throw new DeviceError('io', `無法寫入裝置（${error.message}）`);
     }

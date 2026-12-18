@@ -8,14 +8,15 @@
 | --- | --- | --- |
 | AULA SC380 滑鼠（2.4G 接收器 089D:062F、USB 線 088D:062E） | `src/aula-sc380.js` | 讀電量與 DPI 檔位；設定 5 段 DPI、回報率、休眠、按鍵防抖 |
 | Ctrl 87 鍵盤（USB 線 36B0:2009） | `src/ctrl87.js` | 讀韌體、電量與全部設定；背光、點陣螢幕、回報率、全鍵無衝、Mac 模式、Win 鎖、Snap Tap、休眠；寫入 GIF 動畫 |
+| AL80 鍵盤螢幕（USB 線 28E9:30AF） | `src/al80-screen.js` | 同步時間日期；寫入 96×160 圖片與 GIF 動畫（兩個欄位加開機動畫）、播放速度；切換主頁／圖片／GIF 畫面；刪除圖片與 GIF |
 | 點陣圖案 | `src/matrix.js` | 預設動畫、平移、FOCUS LAB 點陣 JSON 匯入匯出 |
 
-協定是從 Desk Hub（Python／hidapi 版）移植過來的，原本是照廠商驅動（`CBMouse.exe`）和 FOCUS LAB 網頁設定工具送出的封包整理而成。只送那些工具對這兩個型號會送的指令。
+SC380 和 Ctrl 87 的協定是從 Desk Hub（Python／hidapi 版）移植過來的，原本是照廠商驅動（`CBMouse.exe`）和 FOCUS LAB 網頁設定工具送出的封包整理而成。AL80 螢幕的協定是從廠商的「AL80 Screen Custom」（`MK856.exe`、`RgDeviceManage.dll`）反組譯整理的。只送那些工具對這些型號會送的指令。
 
 ## 使用
 
 ```js
-import { AulaSC380, Ctrl87, requestDevice, grantedDevices } from './src/index.js';
+import { AulaSC380, Ctrl87, AL80Screen, al80, requestDevice, grantedDevices } from './src/index.js';
 
 // 第一次：要在按鈕的 click 事件裡呼叫，瀏覽器會跳出選擇裝置的視窗
 const mouse = await requestDevice(AulaSC380);
@@ -36,6 +37,15 @@ await keyboard.apply({ light: 4, brightness: 40, color: [255, 120, 0], polling: 
 
 `apply()` 每次都會先從鍵盤讀出最新設定，只改傳入的項目，整塊寫回後再讀一次確認，所以用 Fn 快捷鍵改過的其他設定不會被蓋掉。
 
+```js
+const screen = await requestDevice(AL80Screen);
+await screen.open();
+await screen.syncClock();                            // 用電腦目前的時間
+await screen.writePicture(al80.encodePixels(imageData.data));   // 96×160 的 ImageData
+await screen.writeGif(frames, { slot: 0, fps: 24 }); // frames：每格 encodePixels() 的結果
+await screen.showPage('gif');                        // 'home'、'picture' 或 'gif'
+```
+
 `requestAnyDevice()` 會跳出一個列出所有支援裝置的選擇視窗，回傳選到的裝置對應的驅動。
 
 ## 加入新裝置
@@ -50,6 +60,7 @@ await keyboard.apply({ light: 4, brightness: 40, color: [255, 120, 0], polling: 
 - 同一個裝置同時只能被一個網頁開啟。AULA 驅動、HaloBattery 這類桌面程式可以和網頁同時使用。
 - SC380 不會回報回報率、休眠和防抖的目前值，只能記住自己上次套用的值。
 - Ctrl 87 目前只支援 USB 線連接；韌體 1.13 的「自訂圖案」寫入指令不會真的存下來，所以圖案一律寫成 GIF 動畫，單張就是靜止畫面。
+- AL80 螢幕只能寫入，不會回覆，所以讀不到目前顯示的內容；目前只支援 USB 線，2.4G 接收器還沒支援。協定還沒在實機上驗證過。
 - 按鍵對應、巨集、韌體更新與恢復原廠沒有整合，請使用廠商工具。
 
 ## 測試

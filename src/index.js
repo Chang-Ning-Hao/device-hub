@@ -8,15 +8,17 @@
 
 import { AulaSC380 } from './aula-sc380.js';
 import { Ctrl87 } from './ctrl87.js';
+import { AL80Screen } from './al80-screen.js';
 
 export { Channel, DeviceError, sleep, hex } from './hid.js';
 export * as sc380 from './aula-sc380.js';
 export * as ctrl87 from './ctrl87.js';
 export * as matrix from './matrix.js';
-export { AulaSC380, Ctrl87 };
+export * as al80 from './al80-screen.js';
+export { AulaSC380, Ctrl87, AL80Screen };
 
-export const VERSION = '0.1.0';
-export const DRIVERS = [AulaSC380, Ctrl87];
+export const VERSION = '0.2.0';
+export const DRIVERS = [AulaSC380, Ctrl87, AL80Screen];
 
 /** The driver class for a HIDDevice, or undefined. */
 export const driverFor = (device) => DRIVERS.find((Driver) => Driver.matches(device));

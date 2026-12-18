@@ -4,9 +4,9 @@
 export const unhex = (text) => Uint8Array.from(text.replace(/\s+/g, '').match(/../g) ?? [], (b) => parseInt(b, 16));
 
 export class FakeHID extends EventTarget {
-  constructor({ vendorId, productId, collections, respond }) {
+  constructor({ vendorId, productId, collections, respond, reportId = 0 }) {
     super();
-    Object.assign(this, { vendorId, productId, collections, respond, opened: false, sent: [], closed: false });
+    Object.assign(this, { vendorId, productId, collections, respond, reportId, opened: false, sent: [], closed: false });
   }
 
   async open() {
@@ -19,10 +19,10 @@ export class FakeHID extends EventTarget {
   }
 
   async sendReport(reportId, data) {
-    if (reportId !== 0) throw new Error('unexpected report id');
+    if (reportId !== this.reportId) throw new Error('unexpected report id');
     const bytes = new Uint8Array(data);
     this.sent.push(bytes);
-    for (const reply of this.respond(bytes) ?? []) {
+    for (const reply of this.respond?.(bytes) ?? []) {
       setTimeout(() => {
         const event = new Event('inputreport');
         event.data = new DataView(Uint8Array.from(reply).buffer);
