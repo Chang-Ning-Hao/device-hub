@@ -11,14 +11,13 @@ import { Ctrl87 } from './ctrl87.js';
 import { AL80Screen } from './al80-screen.js';
 
 export { Channel, DeviceError, sleep, hex } from './hid.js';
-export { Bridge, RemoteHIDDevice, HELPER_URL, HELPER_PORT } from './bridge.js';
 export * as sc380 from './aula-sc380.js';
 export * as ctrl87 from './ctrl87.js';
 export * as matrix from './matrix.js';
 export * as al80 from './al80-screen.js';
 export { AulaSC380, Ctrl87, AL80Screen };
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.2.0';
 export const DRIVERS = [AulaSC380, Ctrl87, AL80Screen];
 
 /** Same driver and same vendor:product, i.e. one physical link (a receiver can be several HIDDevices). */
