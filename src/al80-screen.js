@@ -1,8 +1,10 @@
 // AL80 keyboard screen (Rongyuan "AL80 Screen Custom", wired 28E9:30AF).
 //
 // Taken from the maker's app (MK856.exe, RgDeviceManage.dll / RgModuleUI.dll).
-// Every write is output report 6 with 64 bytes; the app never reads a reply.
-// Byte 0 of the report data (byte 1 of the app's buffer) is the packet kind:
+// Every write is a 64-byte output report on interface 1 (usage page 0xFF60,
+// usage 0x61, no report ids); the app never reads a reply. The app's hidapi
+// buffer starts with 06 where the report id goes, which Windows drops, so
+// byte 0 of the report is the app's byte 1, the packet kind:
 //
 //     40 head / 41 data / 42 end
 //     <offset lo> <offset hi> <length> <sum lo> <sum hi> 00 <up to 56 bytes>
@@ -20,9 +22,10 @@ import { Channel, DeviceError, sleep } from './hid.js';
 
 export const VID = 0x28e9;
 export const PID = 0x30af;
-export const USAGE_PAGES = [0xff87, 0xff88];
-export const FILTERS = USAGE_PAGES.map((usagePage) => ({ vendorId: VID, productId: PID, usagePage }));
-export const REPORT_ID = 6;
+export const USAGE_PAGE = 0xff60;
+export const USAGE = 0x61;
+export const FILTERS = [{ vendorId: VID, productId: PID, usagePage: USAGE_PAGE, usage: USAGE }];
+export const REPORT_ID = 0;
 export const REPORT_SIZE = 64;
 export const CHUNK = 56;
 export const WIDTH = 96;
@@ -130,8 +133,7 @@ export class AL80Screen {
 
   static matches(device) {
     return device.vendorId === VID && device.productId === PID
-      && device.collections.some((c) => USAGE_PAGES.includes(c.usagePage)
-        && (c.outputReports ?? []).some((r) => r.reportId === REPORT_ID));
+      && device.collections.some((c) => c.usagePage === USAGE_PAGE && c.usage === USAGE && c.outputReports?.length);
   }
 
   /**

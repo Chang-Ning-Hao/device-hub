@@ -4,13 +4,11 @@ import * as al80 from '../src/al80-screen.js';
 import { AL80Screen } from '../src/al80-screen.js';
 import { FakeHID, unhex } from './fake-hid.js';
 
-const COLLECTIONS = [
-  { usagePage: 0xff87, usage: 0x20, outputReports: [{ reportId: 6 }] },
-  { usagePage: 0xff88, usage: 0x21, outputReports: [] },
-];
+// Interface 1 of the real AL80 (28E9:30AF): one vendor collection, no report ids.
+const COLLECTIONS = [{ usagePage: 0xff60, usage: 0x61, inputReports: [{ reportId: 0 }], outputReports: [{ reportId: 0 }] }];
 
 function fakeScreen() {
-  const device = new FakeHID({ vendorId: al80.VID, productId: al80.PID, collections: COLLECTIONS, reportId: 6 });
+  const device = new FakeHID({ vendorId: al80.VID, productId: al80.PID, collections: COLLECTIONS });
   const pauses = [];
   const screen = new AL80Screen(device, { pause: async (ms) => pauses.push(ms) });
   return { device, screen, pauses };
@@ -75,9 +73,9 @@ test('dots are RGB565, high byte first, row by row', () => {
   assert.deepEqual([...al80.decodePixels(bytes).subarray(0, 4)], [255, 0, 0, 255]);
 });
 
-test('matches the wired keyboard only by its report-6 collection', () => {
+test('matches the wired keyboard only by its 0xFF60 collection', () => {
   assert.ok(AL80Screen.matches({ vendorId: 0x28e9, productId: 0x30af, collections: COLLECTIONS }));
-  assert.ok(!AL80Screen.matches({ vendorId: 0x28e9, productId: 0x30af, collections: [{ usagePage: 1, usage: 6 }] }));
+  assert.ok(!AL80Screen.matches({ vendorId: 0x28e9, productId: 0x30af, collections: [{ usagePage: 0xff31, usage: 0x74, outputReports: [] }] }));
   assert.ok(!AL80Screen.matches({ vendorId: 0x36b0, productId: 0x2009, collections: COLLECTIONS }));
 });
 
