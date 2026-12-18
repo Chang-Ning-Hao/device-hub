@@ -20,6 +20,10 @@ export { AulaSC380, Ctrl87, AL80Screen };
 export const VERSION = '0.2.0';
 export const DRIVERS = [AulaSC380, Ctrl87, AL80Screen];
 
+/** Same driver and same vendor:product, i.e. one physical link (a receiver can be several HIDDevices). */
+export const sameLink = (a, b) => a.constructor === b.constructor
+  && a.device.vendorId === b.device.vendorId && a.device.productId === b.device.productId;
+
 /** The driver class for a HIDDevice, or undefined. */
 export const driverFor = (device) => DRIVERS.find((Driver) => Driver.matches(device));
 
@@ -38,7 +42,8 @@ export async function requestAnyDevice() {
   const found = [];
   for (const device of devices) {
     const Driver = driverFor(device);
-    if (Driver && !found.some((d) => d.constructor === Driver)) found.push(new Driver(device));
+    const driver = Driver && new Driver(device);
+    if (driver && !found.some((d) => sameLink(d, driver))) found.push(driver);
   }
   return found;
 }
@@ -48,7 +53,8 @@ export async function grantedDevices() {
   const found = [];
   for (const device of await navigator.hid.getDevices()) {
     const Driver = driverFor(device);
-    if (Driver && !found.some((d) => d.constructor === Driver)) found.push(new Driver(device));
+    const driver = Driver && new Driver(device);
+    if (driver && !found.some((d) => sameLink(d, driver))) found.push(driver);
   }
   return found;
 }
