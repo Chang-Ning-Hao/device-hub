@@ -24,7 +24,8 @@ export const VID = 0x28e9;
 export const PID = 0x30af;
 export const USAGE_PAGE = 0xff60;
 export const USAGE = 0x61;
-export const FILTERS = [{ vendorId: VID, productId: PID, usagePage: USAGE_PAGE, usage: USAGE }];
+// Only vendor and product: Chrome did not list the keyboard with a usage filter.
+export const FILTERS = [{ vendorId: VID, productId: PID }];
 export const REPORT_ID = 0;
 export const REPORT_SIZE = 64;
 export const CHUNK = 56;
