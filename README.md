@@ -54,11 +54,30 @@ await screen.showPage('gif');                        // 'home'、'picture' 或 '
 2. 把它加進 `src/index.js` 的 `DRIVERS`。
 3. 在 `test/` 用 `fake-hid.js` 寫測試。
 
+## 本機小程式
+
+`helper/` 是給 WebHID 拿不到的介面用的 Python 小程式（hidapi + WebSocket，只聽 127.0.0.1）。網頁端用 `Bridge` 連上它，拿到的 `RemoteHIDDevice` 和 WebHID 的 HIDDevice 用法相同，可以直接交給驅動：
+
+```js
+import { Bridge, driverFor } from 'device-hub';
+
+const bridge = new Bridge().start();
+bridge.addEventListener('connect', async ({ device }) => {
+  const Driver = driverFor(device);
+  if (!Driver) return;
+  const driver = new Driver(device);
+  await driver.open();
+  console.log(await driver.read());
+});
+```
+
+說明與安全性見 [helper/README.md](helper/README.md)。
+
 ## 限制
 
 - 只有 Chrome、Edge 等 Chromium 瀏覽器支援 WebHID，而且網頁必須是 HTTPS 或 localhost。
 - 同一個裝置同時只能被一個網頁開啟。AULA 驅動、HaloBattery 這類桌面程式可以和網頁同時使用。
-- SC380 的設定介面（usage page FF02，接收器和 USB 線都是）的報告沒有宣告用途，Windows 上的 Chrome 因此看不到它，所以 SC380 目前在 Windows 無法用網頁設定。
+- SC380 的設定介面（usage page FF02，接收器和 USB 線都是）的報告沒有宣告用途，Windows 上的 Chrome 因此看不到它。Windows 上要執行 [本機小程式](helper/)，由它轉交（`src/bridge.js`）。
 - SC380 不會回報回報率、休眠和防抖的目前值，只能記住自己上次套用的值。
 - Ctrl 87 目前只支援 USB 線連接；韌體 1.13 的「自訂圖案」寫入指令不會真的存下來，所以圖案一律寫成 GIF 動畫，單張就是靜止畫面。
 - AL80 螢幕只能寫入，不會回覆，所以讀不到目前顯示的內容；目前只支援 USB 線，2.4G 接收器還沒支援。時間同步已在實機確認，圖片與 GIF 上傳還沒有。
