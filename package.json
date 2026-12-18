@@ -1,0 +1,18 @@
+{
+  "name": "device-hub",
+  "version": "0.1.0",
+  "description": "WebHID drivers for desk peripherals: AULA SC380 mouse and Ctrl 87 keyboard",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./*": "./src/*"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

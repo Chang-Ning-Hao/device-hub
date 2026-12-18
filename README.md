@@ -1,0 +1,53 @@
+# Device Hub
+
+用瀏覽器（WebHID）設定桌面周邊的驅動程式庫。純 ES module，不需要建置，也不用安裝驅動或常駐程式。
+
+控制網站在 [device-hub-web](https://github.com/Chang-Ning-Hao/device-hub-web)。
+
+| 裝置 | 檔案 | 可以做的事 |
+| --- | --- | --- |
+| AULA SC380 滑鼠（2.4G 接收器 089D:062F、USB 線 088D:062E） | `src/aula-sc380.js` | 讀電量與 DPI 檔位；設定 5 段 DPI、回報率、休眠、按鍵防抖 |
+| Ctrl 87 鍵盤（USB 線 36B0:2009） | `src/ctrl87.js` | 讀韌體、電量與全部設定；背光、點陣螢幕、回報率、全鍵無衝、Mac 模式、Win 鎖、Snap Tap、休眠；寫入 GIF 動畫 |
+| 點陣圖案 | `src/matrix.js` | 預設動畫、平移、FOCUS LAB 點陣 JSON 匯入匯出 |
+
+協定是從 Desk Hub（Python／hidapi 版）移植過來的，原本是照廠商驅動（`CBMouse.exe`）和 FOCUS LAB 網頁設定工具送出的封包整理而成。只送那些工具對這兩個型號會送的指令。
+
+## 使用
+
+```js
+import { AulaSC380, Ctrl87, requestDevice, grantedDevices } from './src/index.js';
+
+// 第一次：要在按鈕的 click 事件裡呼叫，瀏覽器會跳出選擇裝置的視窗
+const mouse = await requestDevice(AulaSC380);
+await mouse.open();
+console.log(await mouse.read());          // { state, level, charging, stages, current, ... }
+await mouse.applyDpi([800, 1600, 3200], 1);
+await mouse.applyRate(1000);
+await mouse.applyPower(6, 8);             // 休眠 6 分鐘、防抖 8 ms
+
+// 之後：已允許過的裝置直接拿到
+for (const driver of await grantedDevices()) await driver.open();
+
+const keyboard = await requestDevice(Ctrl87);
+await keyboard.open();
+const state = await keyboard.read();      // KeyboardState
+await keyboard.apply({ light: 4, brightness: 40, color: [255, 120, 0], polling: 8000 });
+```
+
+`apply()` 每次都會先從鍵盤讀出最新設定，只改傳入的項目，整塊寫回後再讀一次確認，所以用 Fn 快捷鍵改過的其他設定不會被蓋掉。
+
+## 限制
+
+- 只有 Chrome、Edge 等 Chromium 瀏覽器支援 WebHID，而且網頁必須是 HTTPS 或 localhost。
+- 同一個裝置同時只能被一個網頁開啟。AULA 驅動、HaloBattery 這類桌面程式可以和網頁同時使用。
+- SC380 不會回報回報率、休眠和防抖的目前值，只能記住自己上次套用的值。
+- Ctrl 87 目前只支援 USB 線連接；韌體 1.13 的「自訂圖案」寫入指令不會真的存下來，所以圖案一律寫成 GIF 動畫，單張就是靜止畫面。
+- 按鍵對應、巨集、韌體更新與恢復原廠沒有整合，請使用廠商工具。
+
+## 測試
+
+```powershell
+npm test
+```
+
+測試用 Node 內建的 `node:test`，以假的 HIDDevice 模擬裝置回應；封包資料取自實機。`test/vectors.json` 是原本 Python 驅動的輸出（`tools/dump_vectors.py` 產生），用來確認移植後的封包、設定區塊與圖案逐位元組相同。
