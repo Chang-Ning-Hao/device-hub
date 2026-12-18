@@ -23,7 +23,8 @@ export const VID = 0x36b0;
 export const PID = 0x2009;
 export const USAGE_PAGE = 0xff60;
 export const USAGE = 0x61;
-export const FILTERS = [{ vendorId: VID, productId: PID, usagePage: USAGE_PAGE, usage: USAGE }];
+// Vendor and product only (Chrome did not match usage filters on these keyboards); matches() picks the collection.
+export const FILTERS = [{ vendorId: VID, productId: PID }];
 export const WEB_URL = 'https://focuslab.rdmctmzt.com/';
 const REPORT = 0xaa;
 const ACCEPTED = 0x55;

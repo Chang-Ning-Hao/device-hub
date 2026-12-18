@@ -15,9 +15,11 @@ import { Channel, DeviceError, sleep } from './hid.js';
 
 export const USAGE_PAGE = 0xff02;
 export const LINKS = { '089d:062f': '2.4G 接收器', '088d:062e': 'USB 線' };
+// Vendor and product only: with a usagePage filter Chrome on Windows did not
+// list the cable's settings interface. matches() picks the 0xFF02 collection.
 export const FILTERS = [
-  { vendorId: 0x089d, productId: 0x062f, usagePage: USAGE_PAGE },
-  { vendorId: 0x088d, productId: 0x062e, usagePage: USAGE_PAGE },
+  { vendorId: 0x089d, productId: 0x062f },
+  { vendorId: 0x088d, productId: 0x062e },
 ];
 const MODEL_TAG = [0x4d, 0x31, 0x35, 0x32]; // "M152"
 
